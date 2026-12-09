@@ -7,6 +7,7 @@ Environment (set by .github/workflows/shorts.yml):
 
 Voice: Gemini prebuilt voice Iapetus with the delivery style written for the script (package voice_style), see pipeline/voice_patch.py.
 Images: Flux Schnell on Cloudflare (CF_ACCOUNT_ID / CF_API_TOKEN and the _2 pair). Look: plain black background, no music (pipeline/look_patch.py).
+Publishing: every channel connected to the Buffer account, found automatically (only BUFFER_TOKEN is needed, see pipeline/buffer.py).
 """
 import json
 import os
@@ -116,14 +117,14 @@ def validate_output():
 
 
 def publish_to_buffer(urls, title, description):
-    """Try each hosted URL until YouTube or Instagram accepts the post."""
+    """Post to every connected Buffer channel; try the next hosted URL only when no channel accepted the post."""
     last = None
     for url in urls:
         out = buffer.publish(url, title, description)
         last = out
-        if out['post_ids'].get('YouTube') or out['post_ids'].get('Instagram'):
+        if out['post_ids']:
             return out
-        log('no required channel accepted ' + url + ', trying the next host')
+        log('no channel accepted ' + url + ', trying the next host')
     return last
 
 
