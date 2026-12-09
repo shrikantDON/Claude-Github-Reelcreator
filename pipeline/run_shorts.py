@@ -3,9 +3,9 @@
 
 Environment (set by .github/workflows/shorts.yml):
   PACKAGE      the package JSON from Claude chat, see pipeline/package.py (required)
-  ART_STYLE    optional fallback style when the package has no art_style; empty or random = one of the six styles at random
+  ART_STYLE    optional; there is only one style (colorful cartoon stickman and cartoon people), so any value gives that style
 
-Voice: Gemini prebuilt voice Iapetus with the delivery style written for the script (package voice_style), see pipeline/voice_patch.py.
+Voice: Gemini prebuilt female voice Sulafat, language Hindi, with the delivery style written for the script (package voice_style), see pipeline/voice_patch.py.
 Images: Flux Schnell on Cloudflare (CF_ACCOUNT_ID / CF_API_TOKEN and the _2 pair). Look: plain black background, no music (pipeline/look_patch.py).
 Publishing: every channel connected to the Buffer account, found automatically (only BUFFER_TOKEN is needed, see pipeline/buffer.py).
 """
@@ -138,7 +138,7 @@ def main():
         style_key, style = styles.get_style(pkg['style_key'] or env('ART_STYLE') or None)
         prep = pkg['prep']
         lines += ['- Title: ' + prep['title'], '- Style: ' + style['name'] + ', ' + str(len(pkg['scenes'])) + ' scenes',
-                  '- Voice: Iapetus, ' + ('own delivery style' if pkg.get('voice_style') else 'default delivery style') +
+                  '- Voice: ' + voice_patch.VOICE_NAME + ' (Hindi female), ' + ('own delivery style' if pkg.get('voice_style') else 'default delivery style') +
                   ' | Background: plain black | Music: off']
         run_renderer(build_job(pkg, style))
         result, urls, duration = validate_output()

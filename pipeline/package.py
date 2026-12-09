@@ -4,12 +4,13 @@
   "title": "...", "description": "...",
   "hashtags": ["..."],                                               (optional, shown at the end of the description)
   "hook": "opening line shown above the picture"  or  {"line": "...", "focus": "..."},   (optional, default = script opening)
-  "art_style": "indian_storybook|sketchbook_doodle|whimsical_indian|editorial_pencil|stickman_sepia|village_storybook",
-                                                                     (optional, random when missing)
-  "voice_style": "delivery style for this script",                    (optional, default style when empty)
+  "art_style": "colorful_stickman",                                  (optional; it is the only style, always colorful cartoon stickman and cartoon people)
+  "voice_style": "delivery style for this script",                    (optional, default style when empty; the voice is always the sweet Hindi female voice)
   "scenes": [{"narration": "Hindi in Devanagari", "image_prompt": "English prompt used as written"}, ...]
 }
 
+Every image_prompt describes the scene in colorful cartoon stickman / cartoon people style (like the viral Hindi relationship reels on Instagram)
+and ends with the full style description from pipeline/styles.py, word for word. Voice: Gemini female voice, language Hindi (pipeline/voice_patch.py).
 Background is always plain black and there is never background music.
 """
 import json
