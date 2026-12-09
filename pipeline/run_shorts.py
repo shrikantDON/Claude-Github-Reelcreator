@@ -4,9 +4,11 @@
 Environment (set by .github/workflows/shorts.yml):
   PACKAGE      the package JSON from Claude chat, see pipeline/package.py (required)
   ART_STYLE    optional; there is only one style (colorful cartoon stickman and cartoon people), so any value gives that style
+  GH_TOKEN     the workflow token; used to keep the video as a GitHub release when no temporary upload host works
 
 Voice: Gemini prebuilt female voice Sulafat, language Hindi, with the delivery style written for the script (package voice_style), see pipeline/voice_patch.py.
 Images: Flux Schnell on Cloudflare (CF_ACCOUNT_ID / CF_API_TOKEN and the _2 pair). Look: plain black background, no music (pipeline/look_patch.py).
+Public video URL: the renderer's temporary hosts first; when none of them works, the video is uploaded as a GitHub release asset and that link is used.
 Publishing: every channel connected to the Buffer account, found automatically (only BUFFER_TOKEN is needed, see pipeline/buffer.py).
 """
 import json
@@ -15,6 +17,7 @@ import subprocess
 import sys
 import time
 import traceback
+import urllib.request
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, ROOT)
@@ -85,7 +88,7 @@ def run_renderer(job):
 
 
 def validate_output():
-    """The video must exist, be a real portrait video with sound, and result.json must report success and a URL."""
+    """The video must exist, be a real portrait video with sound, and result.json must report success. The URL list may be empty (see upload_release)."""
     video = os.path.join(OUT_DIR, 'video.mp4')
     if not os.path.exists(video) or os.path.getsize(video) < 100000:
         raise RuntimeError('output/video.mp4 is missing or too small')
@@ -111,9 +114,37 @@ def validate_output():
     if result.get('status') != 'success':
         raise RuntimeError('Renderer reported: ' + str(result.get('message') or result.get('status')))
     urls = [u for u in (result.get('video_urls') or []) if str(u).startswith('http')]
-    if not urls:
-        raise RuntimeError('No public video URL (every upload host failed); the video is only in the release copy')
     return result, urls, duration
+
+
+def upload_release(video):
+    """Free fallback host: upload the video as a GitHub release asset and return its download link (public when the repository is public)."""
+    repo = env('GITHUB_REPOSITORY')
+    if not repo:
+        raise RuntimeError('No public video URL and GITHUB_REPOSITORY is not set, so no release upload is possible')
+    run = env('GITHUB_RUN_NUMBER') or str(int(time.time()))
+    tag = 'reel-' + run
+    child = dict(os.environ)
+    if not child.get('GH_TOKEN') and child.get('GITHUB_TOKEN'):
+        child['GH_TOKEN'] = child['GITHUB_TOKEN']
+    if not child.get('GH_TOKEN'):
+        raise RuntimeError('No public video URL and no GH_TOKEN: add GH_TOKEN: ${{ github.token }} to the env of the "Make the video and publish it" step in shorts.yml')
+    r = subprocess.run(['gh', 'release', 'create', tag, video, '--repo', repo, '--title', 'Reel ' + run,
+                        '--notes', 'Made by run ' + env('GITHUB_RUN_ID')], capture_output=True, text=True, env=child)
+    if r.returncode != 0:
+        if 'already exists' not in (r.stderr or ''):
+            raise RuntimeError('GitHub release upload failed: ' + (r.stderr or r.stdout or '')[:300])
+        r = subprocess.run(['gh', 'release', 'upload', tag, video, '--repo', repo, '--clobber'], capture_output=True, text=True, env=child)
+        if r.returncode != 0:
+            raise RuntimeError('GitHub release upload failed: ' + (r.stderr or r.stdout or '')[:300])
+    url = 'https://github.com/' + repo + '/releases/download/' + tag + '/' + os.path.basename(video)
+    try:
+        req = urllib.request.Request(url, method='HEAD')
+        urllib.request.urlopen(req, timeout=30).close()
+        log('release link is publicly reachable: ' + url)
+    except Exception as e:  # noqa
+        log('warning: the release link did not answer without login (private repository?): ' + str(e)[:160])
+    return url
 
 
 def publish_to_buffer(urls, title, description):
@@ -142,6 +173,9 @@ def main():
                   ' | Background: plain black | Music: off']
         run_renderer(build_job(pkg, style))
         result, urls, duration = validate_output()
+        if not urls:
+            log('no temporary upload host worked, uploading the video as a GitHub release asset')
+            urls = [upload_release(os.path.join(OUT_DIR, 'video.mp4'))]
         set_output('video_ready', 'true')
         lines += ['- Video: ' + str(round(duration, 1)) + 's, ' + str(result.get('size_mb')) + ' MB', '- Hosted: ' + ', '.join(urls)]
         out = publish_to_buffer(urls, prep['title'], prep['description'])
