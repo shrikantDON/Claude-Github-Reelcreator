@@ -5,7 +5,8 @@ name: Simple Stickman Reel
 # Manual run (GitHub Mobile): Actions > Simple Stickman Reel > Run workflow, then paste the package JSON.
 # Secrets: GEMINI_API_KEY, GEMINI_API_KEY_2, CF_ACCOUNT_ID, CF_API_TOKEN, CF_ACCOUNT_ID_2, CF_API_TOKEN_2, BUFFER_TOKEN.
 # Variables (or secrets): BUFFER_YOUTUBE_CHANNEL_ID, BUFFER_INSTAGRAM_CHANNEL_ID, BUFFER_FACEBOOK_CHANNEL_ID (optional).
-# Look: plain black background, no music, always. Art style: from the package, else the art_style input, else random.
+# Look: plain black background, no music, always. Art style: always colorful cartoon stickman and cartoon people (the only style).
+# Video link for Buffer: temporary upload hosts first, then a GitHub release asset (needs GH_TOKEN and contents: write below).
 
 on:
   push:
@@ -17,18 +18,12 @@ on:
         description: "Package JSON from Claude chat (title, description, hook, art_style, voice_style, scenes with narration + image_prompt)"
         required: true
       art_style:
-        description: "Art style when the package has none (random = one of the six)"
+        description: "Art style when the package has none (only one style exists)"
         required: false
         type: choice
-        default: random
+        default: colorful_stickman
         options:
-          - random
-          - indian_storybook
-          - sketchbook_doodle
-          - whimsical_indian
-          - editorial_pencil
-          - stickman_sepia
-          - village_storybook
+          - colorful_stickman
 
 permissions:
   contents: read
@@ -87,6 +82,7 @@ jobs:
         env:
           PACKAGE: ${{ inputs.package }}
           ART_STYLE: ${{ inputs.art_style }}
+          GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
@@ -108,6 +104,7 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
+          # the release may already exist (run_shorts.py creates it when no temporary host works); then this is a no-op
           gh release create "reel-${{ github.run_number }}" output/video.mp4 \
             --title "Reel ${{ github.run_number }}" --notes "Made by run ${{ github.run_id }}" || true
           # keep only the 20 newest releases
