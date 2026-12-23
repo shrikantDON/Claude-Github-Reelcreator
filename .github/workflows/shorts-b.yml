@@ -2,6 +2,7 @@ name: Stickman Reel B (second account)
 
 # Separate from shorts.yml. Starts when jobs/package-b.json is pushed, or manually.
 # Posts to the Buffer account of the BUFFER_TOKEN_2 secret. Release tags are reel-bN so they never collide with shorts.yml.
+# Voice: deep Hindi male voice (VOICE_PROFILE=male_b in pipeline/voice_patch.py). shorts.yml keeps the female voice.
 
 on:
   push:
@@ -68,6 +69,7 @@ jobs:
         id: make
         env:
           PACKAGE: ${{ inputs.package }}
+          VOICE_PROFILE: male_b
           GH_TOKEN: ${{ github.token }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
