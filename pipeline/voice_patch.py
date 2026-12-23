@@ -12,7 +12,11 @@ apply_voice() still installs DESC as render_hindi's designed-voice text, but the
 apply_forced_alignment() is used by the make job only: when the make job has to time the words itself (no prepare data, hash mismatch,
 or saved timing that does not fit), it tries FORCED alignment of the known script first (pipeline/align_forced.py), then the older
 WhisperX transcription timing. Prepare already does forced alignment first by itself, so it does not use this patch.
+
+Workflow B (shorts-b.yml) sets VOICE_PROFILE=male_b. Then a deep, confident Hindi male voice (Charon) is used instead. When VOICE_PROFILE is
+not set, nothing changes: the default female voice above is used.
 """
+import os
 
 NAME = 'Sweet warm Hindi female narrator v1'      # the old designed voice slot, unused now
 VOICE_NAME = 'Sulafat'                              # Gemini prebuilt voice (female, warm)
@@ -23,6 +27,17 @@ DESC = ('Sweet, soft and warm Indian female voice in her late 20s with a natural
 STYLE = ('Adapt emotional delivery naturally to match the script\u2014tender and heartfelt for relationships and emotion, engaging for stories, inspiring for motivation, and crisp for quotes. '
          'Maintain a steady pace through continuous, unpunctuated Devanagari, using only brief micro-pauses between complete thoughts. '
          'Emphasize key feelings and words through vocal projection and pitch shifts without slowing down.')
+
+# Voice profile B: male voice, used only when the environment variable VOICE_PROFILE=male_b (set by shorts-b.yml).
+if os.environ.get('VOICE_PROFILE', '').strip() == 'male_b':
+    NAME = 'Deep confident Hindi male narrator B'
+    VOICE_NAME = 'Charon'                           # Gemini prebuilt voice (male, deep)
+    DESC = ('Deep, confident Indian male voice in his 30s with a natural, native Hindi accent and crisp Devanagari articulation. '
+            'Strong, steady mid-low timbre with an authoritative, trustworthy tone, clean vocal clarity without raspiness, '
+            'close-mic studio proximity, and high, forward broadcast loudness.')
+    STYLE = ('Speak like a confident, persuasive news-style narrator: firm, proud and energetic, building momentum through the script. '
+             'Maintain a steady pace through continuous, unpunctuated Devanagari, using only brief micro-pauses between complete thoughts. '
+             'Emphasize key numbers and strong words through vocal projection and pitch shifts without slowing down.')
 
 
 def style_for(script_style=''):
