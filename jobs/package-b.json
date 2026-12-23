@@ -1,0 +1,19 @@
+{
+  "run_note": "reel (account B, BUFFER_TOKEN_2): user's points only. Who says BJP has not done development? Congress ruled India for many decades but development was very slow and India faced many problems; BJP came with thousands of challenges and in about a decade did what could only be dreamed of. No extra claims, no disclaimers, no real person's face, no party logos, no fake quotes.",
+  "title": "कौन कहता है बीजेपी ने विकास नहीं किया?",
+  "description": "कांग्रेस कई दशकों तक सत्ता में रही, पर विकास की गति धीमी थी। बीजेपी ने हज़ारों चुनौतियों के बावजूद एक दशक में बड़े काम करके दिखाए। आप क्या सोचते हैं? कमेंट में बताइए।",
+  "mood": "inspiring",
+  "hashtags": ["#विकास", "#बीजेपी", "#भारत", "#नयाभारत", "#Shorts"],
+  "hook": "कौन कहता है कि बीजेपी ने विकास नहीं किया?",
+  "art_style": "colorful_stickman",
+  "voice_style": "Deep, confident, energetic Hindi male narrator voice. Serious while talking about the problems, proud and uplifting while talking about progress. Clear Hindi.",
+  "scenes": [
+    {"narration": "कौन कहता है कि भारतीय जनता पार्टी ने विकास नहीं किया?", "image_prompt": "Bright premium colorful 2D cartoon stickman illustration, a confident cartoon man standing before a glowing map-like skyline of a developing India, pointing forward, crisp black outlines, vivid luminous colors, expressive face, no real people, no party logos, no text"},
+    {"narration": "कांग्रेस कई दशकों तक भारत की सत्ता में रही,", "image_prompt": "Bright colorful 2D cartoon stickman illustration, an old government office with a large calendar flipping through many years and an old clock, warm sepia-tinted colors, crisp black outlines, no real people, no party logos, no text"},
+    {"narration": "लेकिन विकास की गति एकदम धीमी थी, और भारत को कई परेशानियों का सामना करना पड़ा।", "image_prompt": "Colorful 2D cartoon stickman illustration, villagers on a broken muddy road with a slow bullock cart, a dim lantern and a water queue, concerned expressive faces, crisp black outlines, no real people, no party logos, no text"},
+    {"narration": "फिर जब बीजेपी सत्ता में आई, तो उसके सामने हज़ारों चुनौतियाँ थीं।", "image_prompt": "Bright colorful 2D cartoon stickman illustration, a determined cartoon team facing a tall mountain made of puzzle blocks and tangled roads at sunrise, crisp black outlines, vivid colors, no real people, no party logos, no text"},
+    {"narration": "पर सबके बावजूद, बीजेपी ने सिर्फ़ एक दशक के कम समय में वो करके दिखाया,", "image_prompt": "Radiant colorful 2D cartoon stickman illustration, wide new highways, a modern fast train, an airport and bright homes with electricity, happy cartoon people, golden light, crisp black outlines, no real people, no party logos, no text"},
+    {"narration": "जो पहले सिर्फ़ सपने में ही सोचा जा सकता था!", "image_prompt": "Radiant colorful 2D cartoon stickman illustration, a child looking up at a glowing dream bubble that turns into a real modern city with trains, roads and a rocket, sparkles, vivid luminous colors, crisp black outlines, no party logos, no text"},
+    {"narration": "आप क्या सोचते हैं? कमेंट में बताइए, और वीडियो को शेयर और फ़ॉलो ज़रूर कीजिए।", "image_prompt": "Bright colorful 2D cartoon stickman illustration, a cheerful cartoon man waving at the viewer with floating heart, comment and bell icons, golden gradient background, crisp black outlines, no party logos, no text"}
+  ]
+}
