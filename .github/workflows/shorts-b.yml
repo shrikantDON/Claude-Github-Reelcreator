@@ -1,0 +1,92 @@
+name: Stickman Reel B (second account)
+
+# Separate from shorts.yml. Starts when jobs/package-b.json is pushed, or manually.
+# Posts to the Buffer account of the BUFFER_TOKEN_2 secret. Release tags are reel-bN so they never collide with shorts.yml.
+
+on:
+  push:
+    paths:
+      - "jobs/package-b.json"
+  workflow_dispatch:
+    inputs:
+      package:
+        description: "Package JSON from Claude chat"
+        required: true
+
+concurrency:
+  group: stickman-reel-b
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  make:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 120
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Cache ffmpeg
+        uses: actions/cache@v4
+        with:
+          path: ~/ffmpeg-static
+          key: ffmpeg-static-v1
+
+      - name: Cache font packages
+        uses: actions/cache@v4
+        with:
+          path: ~/apt-debs
+          key: make-apt-debs-v1
+
+      - name: Install ffmpeg and fonts
+        run: |
+          bash pipeline/setup_ffmpeg.sh
+          bash pipeline/setup_fonts.sh
+
+      - name: Install Python packages
+        run: |
+          pip install torch==2.8.0 torchaudio==2.8.0 --index-url https://download.pytorch.org/whl/cpu
+          pip install -c constraints.txt -r requirements.txt
+
+      - name: Cache Whisper and alignment models
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.cache/huggingface
+            ~/.cache/torch
+          key: whisperx-large-v3-turbo-hi-v2
+
+      - name: Make the video and publish it
+        id: make
+        env:
+          PACKAGE: ${{ inputs.package }}
+          GH_TOKEN: ${{ github.token }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_2: ${{ secrets.GEMINI_API_KEY_2 }}
+          CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
+          CF_API_TOKEN: ${{ secrets.CF_API_TOKEN }}
+          CF_ACCOUNT_ID_2: ${{ secrets.CF_ACCOUNT_ID_2 }}
+          CF_API_TOKEN_2: ${{ secrets.CF_API_TOKEN_2 }}
+          BUFFER_TOKEN: ${{ secrets.BUFFER_TOKEN_2 }}
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = "push" ]; then
+            export PACKAGE="$(cat jobs/package-b.json)"
+          fi
+          export GITHUB_RUN_NUMBER="b$GITHUB_RUN_NUMBER"
+          python pipeline/run_shorts.py
+
+      - name: Keep a copy as a release
+        if: always() && steps.make.outputs.video_ready == 'true'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "reel-b${{ github.run_number }}" output/video.mp4 \
+            --title "Reel B ${{ github.run_number }}" --notes "Made by run ${{ github.run_id }}" || true
